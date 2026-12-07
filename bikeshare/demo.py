@@ -4,12 +4,8 @@ import json
 from datetime import date
 from pathlib import Path
 
-from bikeshare.pipeline import PlanningInput, run_pipeline
-
-
-def fixture_planner(request: PlanningInput) -> dict[str, int]:
-    """Stand-in for the resource planning module in the demo only."""
-    return {"A": request.bike_budget, "B": 0, "C": 0}
+from bikeshare.pipeline import PlanningInput
+from bikeshare.planning import allocate
 
 
 def main() -> None:
@@ -21,11 +17,11 @@ def main() -> None:
         risks=example["risks"],
         limits=example["limits"],
     )
-    allocation = run_pipeline(request, fixture_planner)
+    allocation = allocate(request)
     if allocation != example["expected_allocation"]:
         raise ValueError("The demo allocation differs from the fixture's expected result.")
     print(json.dumps({
-        "mode": "mock integration demo",
+        "mode": "three-station fixture with exact planning",
         "service_date": request.service_date.isoformat(),
         "bike_budget": request.bike_budget,
         "allocation": allocation,

@@ -11,7 +11,16 @@ From the repository root with Python 3.10 or later:
 python -m bikeshare.demo
 ```
 
-The example uses three fictional stations and a two-bike budget. It checks that the preset plan delivers two bikes to station A, zero to B, and zero to closed station C. The inputs and expected output are in `fixtures/three_stations.json`.
+The example uses fixture risks and delivery limits for three fictional stations. It runs the exact planner and checks that it delivers two bikes to station A, zero to B, and zero to closed station C. The inputs and expected output are in `fixtures/three_stations.json`.
+
+Run either planner on a JSON request with these commands:
+
+```sh
+python -m bikeshare.planning fixtures/three_stations.json --strategy exact
+python -m bikeshare.planning fixtures/three_stations.json --strategy greedy
+```
+
+For a real service date, supply a file with `service_date` (YYYY-MM-DD), `bike_budget`, `risks`, and `limits` from the forecast and station rules. The command outputs the date, budget, strategy, and per-station allocation as JSON.
 
 ## Shared inputs and outputs
 
@@ -24,7 +33,7 @@ Use the same string station IDs across all modules. Create one set of inputs per
 | Planner | Proposed allocation | Accepts a `PlanningInput` with `service_date`, `bike_budget`, `risks`, and `limits`. Returns `dict[str, int]` with a quantity for each station. |
 | Evaluation | Compares planner allocations with the baseline | Receive the allocation and its service date. Use the held-out trip replay to count simulated shortages. |
 
-The integration function `bikeshare.pipeline.run_pipeline` accepts the forecast and rule outputs plus a planner function. It validates station IDs, required probabilities, station limits, and the total budget.
+Call `bikeshare.planning.allocate(request, strategy="exact")` from Python, or pass `strategy="greedy"`. Both algorithms use `bikeshare.pipeline.run_pipeline` to validate station IDs, required probabilities, station limits, and the total budget.
 
 ## Dataset
 
@@ -46,7 +55,7 @@ The script verifies each official ZIP against its SHA-256 hash and extracts the 
 
 ## Start in parallel
 
-Each module owner can develop against the three-station fixture immediately. Add the real forecast, rule engine, and planner on separate branches. The integration owner can connect each module as it becomes available.
+Each module owner can develop against the three-station fixture. The allocation command already runs both planners. The evaluation owner can call it with fixture inputs, then use the real forecast and station-rule outputs for the September replay.
 
 ## Pull requests
 
