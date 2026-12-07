@@ -56,3 +56,7 @@ When opening a pull request for your module, include both of the following in th
 - One example of the output that command produces. Use the three-station fixture when it fits your module.
 
 The integration owner uses these to verify the module's output before connecting it to the pipeline.
+
+## September evaluation and live demo
+
+Run `python -m bikeshare.evaluation` from the repository root to compare equal allocation, greedy and dynamic programming with 0, 20 and 40 spare bikes, then replan after a simulated station closure. See the [evaluation results, setup and presentation notes](evaluation/README.md).
