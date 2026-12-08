@@ -4,13 +4,13 @@ import argparse
 import json
 from dataclasses import replace
 from datetime import date, timedelta
+from functools import partial
 from pathlib import Path
 
 import pandas as pd
 
 from bikeshare.pipeline import PlanningInput, run_pipeline
-from resource_planning.dynamic_programming import dp_allocation
-from resource_planning.greedy import greedy_allocation
+from bikeshare.planning import allocate
 
 
 SEPTEMBER = [date(2024, 9, 1) + timedelta(days=i) for i in range(30)]
@@ -33,20 +33,11 @@ def equal_allocation(request):
     return allocation
 
 
-def adapt_planner(algorithm):
-    """Translate the shared validated request into Member 3's station records."""
-    def plan(request):
-        stations = [
-            {"station_id": s, "max_bikes": limit["max_delivery"],
-             "is_open": limit["max_delivery"] > 0, "probabilities": request.risks[s]}
-            for s, limit in sorted(request.limits.items())
-        ]
-        return algorithm(stations, request.bike_budget)
-    return plan
-
-
-PLANNERS = {"Equal": equal_allocation, "Greedy": adapt_planner(greedy_allocation),
-            "DP": adapt_planner(dp_allocation)}
+PLANNERS = {
+    "Equal": partial(run_pipeline, planner=equal_allocation),
+    "Greedy": partial(allocate, strategy="greedy"),
+    "DP": partial(allocate, strategy="exact"),
+}
 
 
 def replay_score(peaks, allocation, initial_bikes):
@@ -89,13 +80,13 @@ def load_inputs(folder):
 def closure_demo(request, station=None):
     """Replan the same morning and budget after changing one station limit."""
     planner = PLANNERS["DP"]
-    before = run_pipeline(request, planner)
+    before = planner(request)
     if station is None:
         station = min(before, key=lambda s: (-before[s], s))
     if station not in before:
         raise ValueError(f"Unknown closure-demo station: {station}")
     closed_limits = {**request.limits, station: {"max_delivery": 0, "reason": "Temporary closure"}}
-    after = run_pipeline(replace(request, limits=closed_limits), planner)
+    after = planner(replace(request, limits=closed_limits))
     return pd.DataFrame([{"day": request.service_date, "budget": request.bike_budget,
                           "station": s, "closed_in_demo": s == station,
                           "before": before[s], "after": after[s], "change": after[s] - before[s]}
@@ -117,7 +108,7 @@ def evaluate(forecasts, replay, daily_limits=None):
         for budget in BUDGETS:
             request = PlanningInput(day, budget, curves, limits)
             for method, planner in PLANNERS.items():
-                plan = run_pipeline(request, planner)
+                plan = planner(request)
                 rows.append({"day": day, "budget": budget, "method": method,
                              "shortage_stations": replay_score(replay[day], plan, INITIAL_BIKES),
                              "expected_shortage_stations": sum(curves[s][q] for s, q in plan.items()),
