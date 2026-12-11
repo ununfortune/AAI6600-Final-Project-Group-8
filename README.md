@@ -3,6 +3,8 @@
 Before the 7–10 a.m. rush, decide how many spare bikes to deliver to each station.
 The forecast estimates shortage risk, station rules set delivery limits, and the planner allocates the available bikes.
 
+Team writing draft: [REPORT.md](REPORT.md).
+
 ## Project layout
 
 | Part | Folder | What you will find |
