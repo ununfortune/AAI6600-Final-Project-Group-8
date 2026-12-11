@@ -6,7 +6,12 @@ from datetime import time
 from pathlib import Path
 
 from bikeshare.evaluation import INITIAL_BIKES, SCENARIO_LIMIT, SEPTEMBER, load_forecasts
-from station_rules import BikeShareKnowledgeBase, MorningSnapshot, StationFrame, load_project_input
+from knowledge_representation.station_rules import (
+    BikeShareKnowledgeBase,
+    MorningSnapshot,
+    StationFrame,
+    load_project_input,
+)
 
 
 RETURN_RESERVE = 2

@@ -3,6 +3,18 @@
 Before the 7–10 a.m. rush, decide how many spare bikes to deliver to each station.
 The forecast estimates shortage risk, station rules set delivery limits, and the planner allocates the available bikes.
 
+## Project layout
+
+| Part | Folder | What you will find |
+|---|---|---|
+| 1. Data and Bayesian forecasting | [`forecasting/`](forecasting/) | Data preparation, the forecast notebook, and model-validation notes |
+| 2. Knowledge representation | [`knowledge_representation/`](knowledge_representation/) | Station facts, inference rules, and the design notes |
+| 3. Resource planning | [`resource_planning/`](resource_planning/) | Greedy and exact dynamic programming algorithms with planner checks |
+| 4. System integration | [`bikeshare/`](bikeshare/) | Shared pipeline, data downloader, planner adapter, and station-limits export |
+| 5. Evaluation and demo | [`evaluation/`](evaluation/) | Replay inputs, published results, charts, and presentation notes. Run the replay with [`bikeshare.evaluation`](bikeshare/evaluation.py). |
+
+The [three-station fixture](fixtures/three_stations.json) and [integration tests](tests/) are shared across parts. Local downloads go to `data/raw/`, and generated run outputs go to `outputs/`.
+
 ## Run the integration example
 
 From the repository root with Python 3.10 or later:
