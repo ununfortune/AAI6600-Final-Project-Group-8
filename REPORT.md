@@ -1,5 +1,21 @@
 # AAI 6600 Group 8 — Bike-share restocking
 
+**Course** — AAI6600 Applied Artificial Intelligence
+
+**Instructor** — Richard J Munthali
+
+**Due date** — December 15, 2026
+
+**Group members**
+
+- Jiayi Chen
+- Peicheng Song
+- Yaxuan Sun
+- Chia Chen Wu
+- Haonan Zhang
+
+---
+
 > Shared report draft. Edit your assigned section and link to the evidence you used. Replace the drafting prompts before submission.
 
 ## Abstract
@@ -24,7 +40,19 @@ State the optimization objective and constraints. Explain how the greedy and exa
 
 ## Part 4 — System integration
 
-Explain how the forecast and station-rule outputs enter the planner, how the pipeline validates the handoffs, and how to reproduce the 30-day run. Include the three-station fixture and the tests that verify the modules work together. [Integration code](bikeshare/) · [Run instructions](README.md#september-evaluation-and-live-demo)
+System integration connects the forecast, station rules, and allocation algorithms through a shared `PlanningInput` contract. Each request carries a service date, a bike budget, a shortage-risk curve for each station, and the station rules’ delivery limits and reasons. A risk curve is indexed by delivery quantity, so entry 0 is the probability of shortage if the station receives no bikes. The planner adapter converts the request into the station records used by the greedy and dynamic programming implementations. Both return the number of bikes to deliver to each station. The pipeline checks that the station IDs match, that the forecast covers every permitted delivery quantity, and that the returned allocation stays within each station’s limit and the total budget. [Shared contract and validation](bikeshare/pipeline.py) · [Planner adapter](bikeshare/planning.py)
+
+For the September replay, the exporter takes the 20 station IDs from the July–August forecast and applies the knowledge base to one simulated 06:55 local snapshot for each station on each of the 30 dates. It writes 600 rule decisions, including a delivery cap and its explanation for each station-day. The evaluation uses those caps and the fitted forecast to generate plans at budgets of 0, 20, and 40 bikes. The held-out September trip outcomes enter only when the plans are scored. All three methods receive the same budget and station limits on a given date. [Station-limits exporter](bikeshare/export_station_limits.py) · [Evaluation code](bikeshare/evaluation.py)
+
+The three-station fixture checks a two-bike request. The exact planner sends both bikes to station A and zero to the closed station C. Integration tests also check that the pipeline rejects incomplete risk curves and that a temporary closure produces a zero delivery limit throughout the replay. All eight tests passed, and the run with exported station limits reproduced the published comparison. [Three-station fixture](fixtures/three_stations.json) · [Integration tests](tests/) · [Published results](evaluation/results/)
+
+To reproduce the full run from the repository root, install the evaluation dependencies and run the exporter before the replay.
+
+```sh
+python -m pip install -r evaluation/requirements.txt
+python -m bikeshare.export_station_limits
+python -m bikeshare.evaluation --limits outputs/september_station_limits.json --output outputs/september_with_station_rules
+```
 
 ## Part 5 — Evaluation and demo
 
