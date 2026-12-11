@@ -68,4 +68,12 @@ The integration owner uses these to verify the module's output before connecting
 
 ## September evaluation and live demo
 
-Run `python -m bikeshare.evaluation` from the repository root to compare equal allocation, greedy and dynamic programming with 0, 20 and 40 spare bikes, then replan after a simulated station closure. See the [evaluation results, setup and presentation notes](evaluation/README.md).
+Install the evaluation dependencies, export the September station limits, and run the full replay from the repository root.
+
+```sh
+python -m pip install -r evaluation/requirements.txt
+python -m bikeshare.export_station_limits
+python -m bikeshare.evaluation --limits outputs/september_station_limits.json --output outputs/september_with_station_rules
+```
+
+The export applies the knowledge base to 600 simulated station snapshots. The replay combines those limits with the trained forecast and compares all three allocation methods. See the [evaluation setup and presentation notes](evaluation/README.md).

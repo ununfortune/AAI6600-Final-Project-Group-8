@@ -45,4 +45,13 @@ Values are simulated shortage station-days out of 600. Lower is better. With no 
 
 Member 1 supplies the trained conditional probability table and held-out daily peak deficits. Member 3 supplies both algorithms. Member 4 can call `equal_allocation(request)` using the shared `PlanningInput` interface and `replay_score(peaks, allocation, initial_bikes)` once per date. The baseline, scorer and fixture tests can be developed independently of those modules.
 
-When Member 2 supplies daily rule outputs, pass `--limits path/to/limits.json`. The outer keys are the 30 ISO dates of September. Each date maps all 20 training station IDs to objects such as `{"max_delivery": 4, "reason": "Two docks reserved."}`. Limits must be covered by the trained forecast. Keep opening inventory at five for this evaluation configuration. Use a separate `--output` folder to preserve the default scenario results. The closure demo defaults to the station with the largest planned delivery on September 16, with station ID breaking ties. Use `--close-station JC013` to select a station explicitly.
+Generate and use the 30-day station limits from Part 2:
+
+```sh
+python -m bikeshare.export_station_limits
+python -m bikeshare.evaluation --limits outputs/september_station_limits.json --output outputs/september_with_station_rules
+```
+
+The exporter gets the 20 station IDs from the trained CPT. By default it supplies a simulated 06:55 local snapshot for each station and date: open, 17 docks, zero unavailable docks, five bikes, and a two-dock reserve. The rules derive ten delivery spaces and an explanation from those facts. The resulting JSON has one entry per September date, with a `max_delivery` and `reason` for each station. This scenario matches the published comparison and keeps its result files in a separate directory.
+
+To test different constraints, pass `--snapshots path/to/snapshots.json` to the exporter. Use the station-rules input schema with a `stations` array and a `snapshots` array. Supply exactly one snapshot per training station per day, with five opening bikes and a local timestamp no later than 07:00, because the replay uses a fixed opening inventory and starts at 07:00. Use the same `--inputs` directory for the exporter and evaluation if you regenerate the forecast files. The evaluation's separate closure demo defaults to the station with the largest planned delivery on September 16. Use `--close-station JC013` to select a station explicitly.

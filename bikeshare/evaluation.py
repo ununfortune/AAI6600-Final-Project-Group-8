@@ -47,7 +47,7 @@ def replay_score(peaks, allocation, initial_bikes):
     return sum(peak > initial_bikes + allocation[s] for s, peak in peaks.items())
 
 
-def load_inputs(folder):
+def load_forecasts(folder):
     # The CPT is fitted on July/August. No September trip information enters a planner.
     cpt = pd.read_csv(folder / "bayesian_cpt.csv", dtype={"station": str}, float_precision="round_trip")
     stations = sorted(cpt.station.unique())
@@ -66,6 +66,12 @@ def load_inputs(folder):
     if any(set(curves) != set(stations) for curves in forecasts.values()):
         raise ValueError("Missing weekday or weekend forecast.")
 
+    return forecasts
+
+
+def load_inputs(folder):
+    forecasts = load_forecasts(folder)
+    stations = sorted(forecasts[False])
     replay = pd.read_csv(folder / "evaluation_daily.csv", dtype={"station": str},
                          usecols=["day", "station", "peak"])
     replay["day"] = replay.day.map(date.fromisoformat)
