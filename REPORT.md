@@ -26,9 +26,6 @@ Summarize the restocking decision, the integrated approach, and the main Septemb
 
 We allocate a limited pool of spare bikes to selected Jersey City and Hoboken stations before the 7–10 a.m. rush. The system aims to reduce simulated shortage station-days while respecting the daily bike budget and each station's delivery limit.
 
-## Part 1 — Data and Bayesian forecasting
-
-Describe the July–August training period, station selection, the Bayesian network, and its held-out September forecast validation. Define the predicted shortage event and explain how the forecast changes with each possible delivery quantity. [Forecast notebook](forecasting/bayesian_network.ipynb)
 
 ## Part 1 — Data and Bayesian forecasting
 
