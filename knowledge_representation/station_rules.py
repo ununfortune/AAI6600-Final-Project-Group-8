@@ -113,7 +113,7 @@ class MorningSnapshot:
     dock_capacity: int | None
     unavailable_dock_count: int | None
     bikes_at_0700: int | None
-    reserve_dock_count: int = 2
+    reserve_dock_count: int | None = 2
     snapshot_source: SnapshotSource = "simulated"
 
     @classmethod
@@ -656,6 +656,10 @@ def _initial_fact_view(snapshot: MorningSnapshot) -> dict[str, Any]:
         facts["snapshot_invalid"] = {"issues": issues}
     elif snapshot.status == "open":
         facts["snapshot_valid"] = {"value": True}
+        assert snapshot.dock_capacity is not None
+        assert snapshot.unavailable_dock_count is not None
+        assert snapshot.bikes_at_0700 is not None
+        assert snapshot.reserve_dock_count is not None
         remaining = (
             snapshot.dock_capacity
             - snapshot.unavailable_dock_count
