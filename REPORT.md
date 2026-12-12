@@ -30,6 +30,26 @@ We allocate a limited pool of spare bikes to selected Jersey City and Hoboken st
 
 Describe the July–August training period, station selection, the Bayesian network, and its held-out September forecast validation. Define the predicted shortage event and explain how the forecast changes with each possible delivery quantity. [Forecast notebook](forecasting/bayesian_network.ipynb)
 
+## Part 1 — Data and Bayesian forecasting
+
+The forecasting component uses official Citi Bike trip records from Jersey City and Hoboken for July, August, and September 2024. Data preprocessing removes duplicate ride IDs, missing station IDs and timestamps, and invalid trip durations. Each trip is converted into a departure (+1) and an arrival (−1), with events filtered independently within the 07:00–10:00 morning peak period. Daily departures, arrivals, net demand, and peak cumulative deficits are calculated for each station. The 20 stations are selected based on the highest combined departure and arrival volumes during July and August, including 11 Jersey City stations and 9 Hoboken stations. The resulting dataset contains 1,240 training station-days and 600 held-out September station-days. September data are excluded from station selection and model fitting. [Forecast notebook](forecasting/bayesian_network.ipynb)
+
+The discrete Bayesian network consists of six nodes: Station ID, Day Type, Peak Deficit, Initial Inventory, Delivery Quantity, and Shortage. Station ID and Day Type determine the conditional probability distribution of peak deficits, distinguishing weekday and weekend demand patterns. Conditional probability tables (CPTs) are estimated using July–August observations with Dirichlet smoothing to avoid zero-probability estimates. A shortage is defined as an event in which the peak cumulative net departures exceed the initial inventory plus delivered bikes. The model assumes five initial bikes per station and calculates shortage probabilities for delivery quantities ranging from zero to ten bikes. These inventory and delivery quantities are scenario assumptions rather than observed station conditions. [Bayesian network implementation](forecasting/bayesian_network.ipynb)
+
+The forecast is validated using all 30 September mornings across the same 20 stations. Predicted shortage probabilities are compared with shortage indicators derived from held-out trip records under the corresponding inventory and delivery scenarios. The evaluation uses Brier Score and Log Loss to measure probabilistic prediction performance. With no additional bikes delivered, the model achieves a Brier Score of 0.0796 and a Log Loss of 0.2589. The validation measures forecast performance against simulated shortage events rather than actual unmet rental demand. [Forecast validation](forecasting/bayesian_network.ipynb) · [Evaluation methods](evaluation/README.md)
+
+The forecasting module exports the fitted conditional probability tables, processed station-day observations, station statistics, evaluation metrics, and station-specific shortage-risk curves. Each risk curve contains 11 probabilities indexed by delivery quantity, where entry 0 represents the shortage probability without replenishment and entry 10 represents the probability after delivering ten bikes. The difference between consecutive probabilities represents the marginal risk reduction from delivering one additional bike. These curves are passed to the resource planning module through the shared `PlanningInput` contract, allowing the greedy and dynamic programming algorithms to allocate limited bikes while minimizing expected shortage station-days and respecting station-specific delivery constraints. [Forecasting outputs](forecasting/README.md) · [Shared contract](bikeshare/pipeline.py) · [Evaluation inputs](evaluation/inputs/)
+
+To reproduce the forecasting results from the repository root, download the official datasets and execute all cells in the forecasting notebook.
+
+```sh
+python -m bikeshare.download_data
+jupyter notebook forecasting/bayesian_network.ipynb
+```
+
+The generated forecasting tables, probability curves, evaluation metrics, and visualizations are saved under `outputs/member1/`.
+
+
 ## Part 2 — Knowledge representation
 
 Describe the station facts, production rules, and explanations. Include one open-station example and one closure or invalid-snapshot example. Explain which snapshot fields are simulated and how the rules produce limits for the planner. [Station rules](knowledge_representation/)
