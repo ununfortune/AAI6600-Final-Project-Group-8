@@ -3,7 +3,10 @@
 Before the 7–10 a.m. rush, decide how many spare bikes to deliver to each station.
 The forecast estimates shortage risk, station rules set delivery limits, and the planner allocates the available bikes.
 
-Edit the [Group 8 report in Google Docs](https://docs.google.com/document/d/1bAEXLyoc0u6BvdiQZdJCZBqM_RBur_QYcKWlVKX2S1M/edit). The earlier [Markdown draft](archive/REPORT.md) is archived.
+## Final report
+
+Read the [final project report (PDF)](City_Bike_Final_Report.pdf) in the root of the repository on the `main` branch.
+The [earlier Markdown draft](archive/REPORT.md) is available in the archive.
 
 ## Project layout
 
